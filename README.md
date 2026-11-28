@@ -6,8 +6,8 @@ A equipe saiu e o app nao roda mais.
 
 ## Aluno
 
-- Nome:
-- Matricula:
+- Nome:|Eduardo Cutalo Moreira Borges Dias Sameiro
+- Matricula:1250116905
 
 ## Como rodar
 

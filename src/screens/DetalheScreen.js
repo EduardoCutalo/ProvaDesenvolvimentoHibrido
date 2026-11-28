@@ -8,16 +8,52 @@ export default function DetalheScreen({ route }) {
   const { produtoId } = route.params;
   const [produto, setProduto] = useState(null);
   const [avaliacoes, setAvaliacoes] = useState([]);
+  const [erro, setErro] = useState(null);
 
   useEffect(() => {
-    buscarProduto(produtoId).then(setProduto);
-    listarAvaliacoes(produtoId).then(setAvaliacoes);
+    let ativo = true;
+
+    buscarProduto(produtoId)
+      .then((dados) => {
+        if (ativo) {
+          setProduto(dados);
+          setErro(null);
+        }
+      })
+      .catch(() => {
+        if (ativo) setErro('Não foi possível carregar os detalhes do produto.');
+      });
+
+    listarAvaliacoes(produtoId)
+      .then((dados) => {
+        if (ativo) setAvaliacoes(dados);
+      })
+      .catch(() => {
+        if (ativo) setAvaliacoes([]);
+      });
 
     // atualiza o preco enquanto a tela esta aberta
-    setInterval(() => {
-      buscarProduto(produtoId).then(setProduto);
+    const intervalo = setInterval(() => {
+      buscarProduto(produtoId)
+        .then((dados) => {
+          if (ativo) setProduto(dados);
+        })
+        .catch(() => {});
     }, INTERVALO_ATUALIZACAO);
+
+    return () => {
+      ativo = false;
+      clearInterval(intervalo);
+    };
   }, [produtoId]);
+
+  if (erro && !produto) {
+    return (
+      <View style={styles.container}>
+        <Text>{erro}</Text>
+      </View>
+    );
+  }
 
   if (!produto) return <ActivityIndicator style={styles.container} />;
 
